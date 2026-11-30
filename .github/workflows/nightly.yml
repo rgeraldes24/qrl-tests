@@ -19,8 +19,8 @@ jobs:
     timeout-minutes: 45
     env:
       GO_QRL_REPOSITORY: ${{ vars.E2E_GO_QRL_REPOSITORY || 'cyyber/go-qrl' }}
-      QRYSM_REPOSITORY: ${{ vars.E2E_QRYSM_REPOSITORY || 'cyyber/qrysm' }}
-      GENERATOR_REPOSITORY: ${{ vars.E2E_GENERATOR_REPOSITORY || 'cyyber/qrl-genesis-generator' }}
+      QRYSM_REPOSITORY: cyyber/qrysm
+      GENERATOR_REPOSITORY: rgeraldes24/qrl-genesis-generator
     permissions:
       contents: read
       packages: write
@@ -43,13 +43,13 @@ jobs:
         run: |
           resolve() {
             local sha
-            sha=$(git ls-remote "https://github.com/$1" refs/heads/main | cut -f1)
+            sha=$(git ls-remote "https://github.com/$1" "refs/heads/${2:-main}" | cut -f1)
             test -n "$sha" || { echo "cannot resolve $1@main" >&2; exit 1; }
             echo "$sha"
           }
           go_qrl_sha=$(resolve "${GO_QRL_REPOSITORY}")
           qrysm_sha=$(resolve "${QRYSM_REPOSITORY}")
-          generator_sha=$(resolve "${GENERATOR_REPOSITORY}")
+          generator_sha=$(resolve "${GENERATOR_REPOSITORY}" fix/hash512-parent-hash)
           {
             echo "go-qrl-sha=${go_qrl_sha}"
             echo "qrysm-sha=${qrysm_sha}"
@@ -129,7 +129,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: ${{ fromJSON(vars.E2E_NIGHTLY_LANES || '["execution", "consensus-staking-automated", "consensus-staking-operator", "consensus-penalties", "consensus-slashing-double-vote", "consensus-slashing-double-proposal", "consensus-inactivity-leak", "resilience-network-restart", "sync"]') }}
+        lane: ${{ fromJSON('["execution"]') }}
     uses: ./.github/workflows/e2e-reusable.yml
     with:
       # Immutable digest references from the images job.

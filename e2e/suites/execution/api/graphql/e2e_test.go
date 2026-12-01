@@ -26,6 +26,7 @@ const specTimeout = ginkgo.SpecTimeout(time.Minute)
 var (
 	node      *live.Node
 	url       string
+	sender    common.Address
 	recipient = common.BytesToAddress([]byte("graphql e2e recipient"))
 	emitter   common.Address
 
@@ -48,6 +49,7 @@ var _ = ginkgo.BeforeSuite(func(ctx ginkgo.SpecContext) {
 
 	var wallet qrlwallet.Wallet
 	wallet, minedTx, receipt = testsuite.NewFundedWallet(ctx, node)
+	sender = common.Address(wallet.GetAddress())
 	sendPending(ctx, wallet)
 	deployEmitter(ctx)
 }, ginkgo.NodeTimeout(5*time.Minute))
